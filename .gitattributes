@@ -1,0 +1,8 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+source.html -text
+*.png binary
+*.webp binary

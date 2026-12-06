@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VKRT — GitHub Overview Concept Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap');
+
+        :root {
+            --lightning: 0;
+            --neon-core: #c0f8ff;
+            --neon-main: #7defff;
+            --neon-glow: rgba(56, 189, 248, 0.78);
+            --neon-deep: rgba(14, 116, 144, 0.58);
+            --slogan-accent: #e6fbff;
+            --mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #030712;
+            color: #e2f1f8;
+            overflow: hidden;
+            font-family: var(--mono);
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Layer 0: Procedural WebGL Storm Canvas */
+        #storm-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            display: block;
+            background: radial-gradient(ellipse at 50% 35%, #0c1e35 0%, #040814 65%, #02040a 100%);
+        }
+
+        /* Subtle Atmospheric Vignette & Scanlines */
+        .atmosphere-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 75% 65% at 50% 48%, transparent 38%, rgba(1, 4, 10, 0.72) 100%),
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 3px,
+                    rgba(0, 0, 0, 0.14) 4px
+                );
+        }
+
+        /* Layer 2: Centered Stage (Static Logo + ASCII Slogan) */
+        #stage {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            pointer-events: none;
+        }
+
+        /* Ambient neon halo behind static logo */
+        .logo-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1.25rem;
+        }
+
+        .logo-wrapper::before {
+            content: "";
+            position: absolute;
+            width: 118%;
+            height: 150%;
+            border-radius: 50%;
+            background: radial-gradient(
+                ellipse at center,
+                var(--neon-glow) 0%,
+                var(--neon-deep) 35%,
+                transparent 72%
+            );
+            opacity: calc(0.22 + 0.32 * var(--lightning));
+            filter: blur(36px);
+            pointer-events: none;
+            transition: opacity 0.12s ease-out, background 0.15s ease-out;
+        }
+
+        .logo-wrapper.gold-glitch::before {
+            background: radial-gradient(
+                ellipse at center,
+                rgba(255, 224, 102, 0.88) 0%,
+                rgba(217, 119, 6, 0.55) 40%,
+                transparent 74%
+            );
+            opacity: 0.52;
+        }
+
+        /* Completely Static Neon ASCII Logo */
+        pre#ascii-logo {
+            position: relative;
+            margin: 0;
+            padding: 0;
+            white-space: pre;
+            font-family: var(--mono);
+            font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: 0;
+            font-size: clamp(9px, 2.25vw, 24px);
+            color: var(--neon-main);
+            text-shadow:
+                0 0 calc(2px + 4px * var(--lightning)) var(--neon-core),
+                0 0 calc(10px + 18px * var(--lightning)) var(--neon-main),
+                0 0 calc(26px + 34px * var(--lightning)) var(--neon-glow),
+                0 0 calc(52px + 50px * var(--lightning)) var(--neon-deep);
+            transition: text-shadow 0.08s ease-out, color 0.12s ease;
+        }
+
+        /* Luminous Gold Glitch Burst (no physical movement) */
+        pre#ascii-logo.glitch-burst {
+            color: #ffe885;
+            text-shadow:
+                0 0 4px #ffffff,
+                -2px 0 9px rgba(255, 215, 0, 0.95),
+                2px 0 9px rgba(255, 166, 0, 0.9),
+                0 0 24px rgba(255, 215, 64, 0.95),
+                0 0 54px rgba(245, 158, 11, 0.78);
+        }
+
+        .logo-glyph {
+            display: inline;
+            color: inherit;
+            transition: color 0.08s ease, text-shadow 0.08s ease;
+        }
+
+        .logo-glyph.scrambling {
+            color: #fffbeb;
+            text-shadow:
+                0 0 6px #ffffff,
+                0 0 14px #ffd700,
+                0 0 30px rgba(255, 196, 0, 0.98),
+                0 0 50px rgba(245, 158, 11, 0.85);
+        }
+
+        /* Slogan Container */
+        #slogan-wrap {
+            margin-top: clamp(1.6rem, 4vh, 2.9rem);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            max-width: min(92vw, 880px);
+            padding: 0 1rem;
+        }
+
+        #slogan-main {
+            margin: 0;
+            white-space: pre-line;
+            font-family: var(--mono);
+            font-weight: 400;
+            line-height: 1.68;
+            font-size: clamp(12.5px, 1.7vw, 22px);
+            letter-spacing: 0.04em;
+            color: var(--slogan-accent);
+            text-shadow:
+                0 0 calc(2px + 5px * var(--lightning)) rgba(255, 255, 255, 0.88),
+                0 0 calc(10px + 16px * var(--lightning)) var(--neon-main),
+                0 0 calc(26px + 32px * var(--lightning)) var(--neon-deep);
+            transition: text-shadow 0.06s ease-out, color 0.35s ease;
+        }
+
+        #slogan-sub {
+            margin-top: 1.15rem;
+            font-family: var(--mono);
+            font-size: clamp(10px, 1.05vw, 12.5px);
+            font-weight: 400;
+            letter-spacing: 0.24em;
+            color: rgba(192, 248, 255, 0.74);
+            text-shadow:
+                0 0 calc(6px + 10px * var(--lightning)) var(--neon-glow);
+            transition: text-shadow 0.06s ease-out, color 0.35s ease;
+        }
+
+        /* Layer 3: Physical Rain & Neon Splash Canvas (in front of logo so droplets hit and splash visibly) */
+        #rain-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+            display: block;
+        }
+
+        @media (max-width: 640px) {
+            pre#ascii-logo {
+                font-size: clamp(7.5px, 2.35vw, 13px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Layer 0: Procedural WebGL Storm & Lightning -->
+    <canvas id="storm-canvas" aria-hidden="true"></canvas>
+
+    <!-- Layer 1: Vignette & Subtle CRT Scanlines -->
+    <div class="atmosphere-overlay" aria-hidden="true"></div>
+
+    <!-- Layer 2: Centered Static Neon Logo + Glowing ASCII Slogan -->
+    <main id="stage">
+        <div class="logo-wrapper">
+            <pre id="ascii-logo" role="img" aria-label="VKRT">    ██╗   ██╗██╗  ██╗██████╗ ████████╗
+    ██║   ██║██║ ██╔╝██╔══██╗╚══██╔══╝
+    ██║   ██║█████╔╝ ██████╔╝   ██║
+    ╚██╗ ██╔╝██╔═██╗ ██╔══██╗   ██║
+     ╚████╔╝ ██║  ██╗██║  ██║   ██║
+      ╚═══╝  ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝</pre>
+        </div>
+
+        <section id="slogan-wrap" aria-label="Slogan VKRT">
+            <p id="slogan-main">donde la fricción se vuelve evidencia,
+la evidencia se vuelve arquitectura,
+y la arquitectura se vuelve control.</p>
+            <div id="slogan-sub">Arte - Ciencia - Tiempo</div>
+        </section>
+    </main>
+
+    <!-- Layer 3: Interactive Physical Rain & Neon Splashes -->
+    <canvas id="rain-canvas" aria-hidden="true"></canvas>
+
+    <script>
+    (() => {
+        'use strict';
+
+        // =========================================================================
+        // 1. TORMENTA CIAN CONFIGURATION (SINGLE PURE SCENE)
+        // =========================================================================
+        const MAIN_SLOGAN =
+            'donde la fricción se vuelve evidencia,\n' +
+            'la evidencia se vuelve arquitectura,\n' +
+            'y la arquitectura se vuelve control.';
+        const SUB_SLOGAN = 'Arte - Ciencia - Tiempo';
+
+        const STORM_CONFIG = {
+            storm: {
+                baseColor: [0.008, 0.016, 0.052],
+                cloudColor: [0.065, 0.165, 0.30],
+                rimColor: [0.28, 0.82, 1.0],
+                flashColor: [0.76, 0.94, 1.0],
+                lightningProb: 0.0065
+            },
+            rain: {
+                count: 235,
+                wind: -1.9,
+                speedMult: 1.05,
+                color: '165, 238, 255',
+                splashColor: '192, 248, 255'
+            }
+        };
+
+        let currentLightning = 0.0;
+        let lightningPos = [0.5, 0.25];
+        let secondaryFlash = 0.0;
+
+        const rootStyle = document.documentElement.style;
+        const logoWrapperEl = document.querySelector('.logo-wrapper');
+        const logoEl = document.getElementById('ascii-logo');
+        const sloganMainEl = document.getElementById('slogan-main');
+        const sloganSubEl = document.getElementById('slogan-sub');
+
+        // =========================================================================
+        // 2. STATIC ASCII LOGO & LUMINOUS GOLD GLITCH ENGINE (EVERY 5 SECONDS)
+        // =========================================================================
+        const rawLogo = logoEl.textContent;
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#%&*+=?/\\<>░▒▓█';
+        let glyphs = [];
+        let logoRaf = 0;
+        let sloganRaf = 0;
+        let glitchTimers = [];
+
+        function randChar() {
+            return alphabet[Math.floor(Math.random() * alphabet.length)];
+        }
+
+        function clearGlitchTimers() {
+            while (glitchTimers.length > 0) {
+                clearTimeout(glitchTimers.pop());
+            }
+        }
+
+        function buildLogoGlyphs() {
+            logoEl.textContent = '';
+            glyphs = [];
+            const frag = document.createDocumentFragment();
+            [...rawLogo].forEach((c) => {
+                if (c === ' ' || c === '\n') {
+                    frag.appendChild(document.createTextNode(c));
+                    return;
+                }
+                const span = document.createElement('span');
+                span.className = 'logo-glyph';
+                span.textContent = c;
+                frag.appendChild(span);
+                glyphs.push({ el: span, final: c, start: 0, end: 0 });
+            });
+            logoEl.appendChild(frag);
+        }
+
+        // Luminous gold glitch wave triggered every 5 seconds (and on initial load)
+        function triggerGoldenGlitch() {
+            if (document.hidden || glyphs.length === 0) return;
+
+            cancelAnimationFrame(logoRaf);
+            clearGlitchTimers();
+
+            // Double electric pulse of the luminous gold aura
+            logoEl.classList.add('glitch-burst');
+            logoWrapperEl.classList.add('gold-glitch');
+
+            glitchTimers.push(setTimeout(() => {
+                logoEl.classList.remove('glitch-burst');
+            }, 160));
+
+            glitchTimers.push(setTimeout(() => {
+                logoEl.classList.add('glitch-burst');
+            }, 230));
+
+            glitchTimers.push(setTimeout(() => {
+                logoEl.classList.remove('glitch-burst');
+                logoWrapperEl.classList.remove('gold-glitch');
+            }, 520));
+
+            // Scramble glyphs in luminous gold across the static VKRT logo
+            const t = performance.now();
+            glyphs.forEach((g, i) => {
+                const activeInWave = Math.random() < 0.72;
+                if (activeInWave) {
+                    g.start = t + Math.floor((i / glyphs.length) * 180 + Math.random() * 90);
+                    g.end = g.start + 180 + Math.random() * 260;
+                    g.el.classList.add('scrambling');
+                } else {
+                    g.start = 0;
+                    g.end = 0;
+                    g.el.textContent = g.final;
+                    g.el.classList.remove('scrambling');
+                }
+            });
+
+            let last = 0;
+            function step(now) {
+                if (now - last < 36) {
+                    logoRaf = requestAnimationFrame(step);
+                    return;
+                }
+                last = now;
+                let active = 0;
+                for (let i = 0; i < glyphs.length; i++) {
+                    const g = glyphs[i];
+                    if (g.end === 0) continue;
+                    if (now < g.start) {
+                        active++;
+                    } else if (now < g.end) {
+                        g.el.textContent = randChar();
+                        g.el.classList.add('scrambling');
+                        active++;
+                    } else {
+                        g.el.textContent = g.final;
+                        g.el.classList.remove('scrambling');
+                    }
+                }
+                if (active > 0) {
+                    logoRaf = requestAnimationFrame(step);
+                }
+            }
+            logoRaf = requestAnimationFrame(step);
+        }
+
+        function triggerSloganDecode() {
+            cancelAnimationFrame(sloganRaf);
+            const chars = [...MAIN_SLOGAN];
+            const start = performance.now();
+            const duration = 620;
+            let last = 0;
+
+            function step(now) {
+                if (now - last < 36) {
+                    sloganRaf = requestAnimationFrame(step);
+                    return;
+                }
+                last = now;
+                const progress = Math.min(1, (now - start) / duration);
+                const resolvedCount = Math.floor(progress * chars.length);
+                let out = '';
+
+                for (let i = 0; i < chars.length; i++) {
+                    const ch = chars[i];
+                    if (ch === '\n' || ch === ' ') {
+                        out += ch;
+                    } else if (i < resolvedCount) {
+                        out += ch;
+                    } else if (i < resolvedCount + 8) {
+                        out += randChar();
+                    } else {
+                        out += '·';
+                    }
+                }
+                sloganMainEl.textContent = out;
+
+                if (progress < 1) {
+                    sloganRaf = requestAnimationFrame(step);
+                } else {
+                    sloganMainEl.textContent = MAIN_SLOGAN;
+                }
+            }
+            sloganRaf = requestAnimationFrame(step);
+        }
+
+        // Exact 5-second interval for the luminous golden glitch
+        setInterval(triggerGoldenGlitch, 5000);
+
+        // =========================================================================
+        // 3. PROCEDURAL WEBGL STORM CLOUDS (THICKER & FASTER)
+        // =========================================================================
+        const stormCanvas = document.getElementById('storm-canvas');
+        let gl = null;
+        let program = null;
+        let uniforms = {};
+
+        const VERT_SRC = `
+            attribute vec2 a_pos;
+            void main() {
+                gl_Position = vec4(a_pos, 0.0, 1.0);
+            }
+        `;
+
+        const FRAG_SRC = `
+            precision highp float;
+
+            uniform vec2 u_res;
+            uniform float u_time;
+            uniform float u_lightning;
+            uniform vec2 u_lightningPos;
+            uniform vec3 u_baseColor;
+            uniform vec3 u_cloudColor;
+            uniform vec3 u_rimColor;
+            uniform vec3 u_flashColor;
+
+            float hash(vec2 p) {
+                p = fract(p * vec2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return fract(p.x * p.y);
+            }
+
+            float noise(vec2 p) {
+                vec2 i = floor(p);
+                vec2 f = fract(p);
+                vec2 u = f * f * (3.0 - 2.0 * f);
+                return mix(
+                    mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+                    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+                    u.y
+                );
+            }
+
+            float fbm(vec2 p) {
+                float v = 0.0;
+                float a = 0.56;
+                mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+                for (int i = 0; i < 7; i++) {
+                    v += a * noise(p);
+                    p = rot * p * 2.03 + vec2(1.7, 9.2);
+                    a *= 0.51;
+                }
+                return v;
+            }
+
+            void main() {
+                vec2 uv = gl_FragCoord.xy / u_res.xy;
+                vec2 p = (gl_FragCoord.xy - 0.5 * u_res.xy) / min(u_res.x, u_res.y);
+
+                // Faster storm cloud flow
+                float t = u_time * 0.145;
+
+                // Thicker, heavier domain-warped storm clouds
+                vec2 q = vec2(
+                    fbm(p * 1.85 + vec2(t * 0.85, -t * 0.28)),
+                    fbm(p * 1.85 + vec2(5.2 - t * 0.48, 1.3 + t * 0.32))
+                );
+
+                vec2 r = vec2(
+                    fbm(p * 2.35 + 3.2 * q + vec2(1.7 + t * 0.65, 9.2)),
+                    fbm(p * 2.35 + 3.2 * q + vec2(8.3 - t * 0.38, 2.8))
+                );
+
+                float cloud = fbm(p * 2.15 + 2.85 * r);
+                float detail = fbm(p * 5.6 - vec2(t * 1.35, t * 0.45));
+                float billow = fbm(p * 3.6 + r * 2.1 + vec2(t * 0.9, -t * 0.3));
+
+                // Denser volumetric cloud mass with deep folds
+                float rawMass = cloud * 0.72 + billow * 0.32 + detail * 0.24;
+                float density = smoothstep(0.14, 0.72, rawMass);
+                float deepShadow = smoothstep(0.55, 0.18, cloud * 0.85 + detail * 0.2);
+                float rim = smoothstep(0.42, 0.88, r.x * cloud + billow * 0.22) * 0.82;
+
+                // Rich cyan storm palette with heavy cloud depth
+                vec3 col = mix(u_baseColor, u_cloudColor, density);
+                col *= mix(1.0, 0.52, deepShadow * 0.65);
+                col += u_rimColor * rim * 0.30;
+
+                // Localized lightning illumination inside the thick clouds
+                vec2 lPos = u_lightningPos;
+                float dist = length((uv - lPos) * vec2(u_res.x / u_res.y, 1.0));
+                float radialFlash = exp(-dist * 2.25) * u_lightning;
+                float cloudLit = smoothstep(0.16, 0.84, rawMass);
+
+                col += u_rimColor * radialFlash * (0.60 + 1.25 * cloudLit);
+                col += u_flashColor * pow(radialFlash, 1.35) * (0.50 + 1.0 * cloudLit);
+
+                // Electric vein during peak lightning
+                if (u_lightning > 0.28) {
+                    float boltX = lPos.x + (fbm(vec2(uv.y * 10.0, u_time * 4.5)) - 0.5) * 0.16;
+                    float bolt = exp(-abs(uv.x - boltX) * 75.0) * smoothstep(0.15, 0.95, uv.y);
+                    col += u_flashColor * bolt * u_lightning * 0.92;
+                }
+
+                // Subtle atmospheric vignette
+                float vig = 1.0 - dot(p * 0.66, p * 0.66);
+                col *= clamp(vig, 0.28, 1.06);
+
+                gl_FragColor = vec4(col, 1.0);
+            }
+        `;
+
+        function compileShader(type, src) {
+            const s = gl.createShader(type);
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                console.error('Shader error:', gl.getShaderInfoLog(s));
+                gl.deleteShader(s);
+                return null;
+            }
+            return s;
+        }
+
+        function initStormWebGL() {
+            try {
+                gl = stormCanvas.getContext('webgl', { alpha: false, antialias: false }) ||
+                     stormCanvas.getContext('experimental-webgl', { alpha: false, antialias: false });
+                if (!gl) return;
+
+                const vs = compileShader(gl.VERTEX_SHADER, VERT_SRC);
+                const fs = compileShader(gl.FRAGMENT_SHADER, FRAG_SRC);
+                if (!vs || !fs) return;
+
+                program = gl.createProgram();
+                gl.attachShader(program, vs);
+                gl.attachShader(program, fs);
+                gl.linkProgram(program);
+                if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+                    console.error('Program link error:', gl.getProgramInfoLog(program));
+                    program = null;
+                    return;
+                }
+
+                gl.useProgram(program);
+
+                const buf = gl.createBuffer();
+                gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                gl.bufferData(
+                    gl.ARRAY_BUFFER,
+                    new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+                    gl.STATIC_DRAW
+                );
+
+                const aPos = gl.getAttribLocation(program, 'a_pos');
+                gl.enableVertexAttribArray(aPos);
+                gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+                uniforms = {
+                    res: gl.getUniformLocation(program, 'u_res'),
+                    time: gl.getUniformLocation(program, 'u_time'),
+                    lightning: gl.getUniformLocation(program, 'u_lightning'),
+                    lightningPos: gl.getUniformLocation(program, 'u_lightningPos'),
+                    baseColor: gl.getUniformLocation(program, 'u_baseColor'),
+                    cloudColor: gl.getUniformLocation(program, 'u_cloudColor'),
+                    rimColor: gl.getUniformLocation(program, 'u_rimColor'),
+                    flashColor: gl.getUniformLocation(program, 'u_flashColor')
+                };
+
+                resizeStorm();
+            } catch (err) {
+                console.warn('WebGL fallback active:', err);
+                gl = null;
+            }
+        }
+
+        function resizeStorm() {
+            if (!gl) return;
+            const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+            stormCanvas.width = Math.floor(window.innerWidth * dpr);
+            stormCanvas.height = Math.floor(window.innerHeight * dpr);
+            gl.viewport(0, 0, stormCanvas.width, stormCanvas.height);
+        }
+
+        // =========================================================================
+        // 4. PHYSICAL RAIN & NEON SPLASH ENGINE (CANVAS 2D)
+        // =========================================================================
+        const rainCanvas = document.getElementById('rain-canvas');
+        const rctx = rainCanvas.getContext('2d');
+
+        let rainW = window.innerWidth;
+        let rainH = window.innerHeight;
+        let rainDpr = 1;
+        let drops = [];
+        let splashes = [];
+        let drips = [];
+        let logoHitboxes = [];
+
+        function updateLogoHitboxes() {
+            const rect = logoEl.getBoundingClientRect();
+            if (!rect || rect.width === 0) {
+                logoHitboxes = [];
+                return;
+            }
+            const padX = rect.width * 0.06;
+            const usableW = rect.width - padX * 2;
+            const colW = usableW / 4;
+            logoHitboxes = [];
+            for (let i = 0; i < 4; i++) {
+                logoHitboxes.push({
+                    left: rect.left + padX + i * colW + colW * 0.08,
+                    right: rect.left + padX + (i + 1) * colW - colW * 0.08,
+                    top: rect.top + rect.height * 0.06,
+                    bottom: rect.bottom - rect.height * 0.06
+                });
+            }
+        }
+
+        function createDrop(randomY = false) {
+            const depth = 0.45 + Math.random() * 0.85;
+            return {
+                x: Math.random() * (rainW + 240) - 120,
+                y: randomY ? Math.random() * rainH : -20 - Math.random() * 140,
+                vx: STORM_CONFIG.rain.wind * depth,
+                vy: (11.5 + Math.random() * 9.5) * depth * STORM_CONFIG.rain.speedMult,
+                len: (14 + Math.random() * 18) * depth,
+                alpha: (0.14 + Math.random() * 0.34) * depth,
+                width: depth > 1.05 ? 1.35 : 0.9,
+                depth
+            };
+        }
+
+        function syncRainCount() {
+            const target = STORM_CONFIG.rain.count;
+            while (drops.length < target) {
+                drops.push(createDrop(true));
+            }
+            if (drops.length > target) {
+                drops.length = target;
+            }
+        }
+
+        function resizeRain() {
+            rainDpr = Math.min(2, window.devicePixelRatio || 1);
+            rainW = window.innerWidth;
+            rainH = window.innerHeight;
+            rainCanvas.width = Math.floor(rainW * rainDpr);
+            rainCanvas.height = Math.floor(rainH * rainDpr);
+            rctx.setTransform(rainDpr, 0, 0, rainDpr, 0, 0);
+            updateLogoHitboxes();
+            syncRainCount();
+        }
+
+        function spawnNeonSplash(x, y, box) {
+            const count = 3 + Math.floor(Math.random() * 4);
+            for (let i = 0; i < count; i++) {
+                const angle = -Math.PI * (0.15 + Math.random() * 0.7);
+                const speed = 1.2 + Math.random() * 3.1;
+                splashes.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 0.5,
+                    radius: 0.9 + Math.random() * 1.4,
+                    life: 1.0,
+                    decay: 0.045 + Math.random() * 0.045
+                });
+            }
+
+            if (drips.length < 18 && Math.random() < 0.22) {
+                drips.push({
+                    x: x + (Math.random() - 0.5) * 8,
+                    y: box.bottom - 2,
+                    vy: 0.35 + Math.random() * 0.55,
+                    life: 1.0,
+                    radius: 1.3 + Math.random() * 1.1
+                });
+            }
+        }
+
+        function updateAndDrawRain() {
+            rctx.clearRect(0, 0, rainW, rainH);
+            const flashBoost = 1 + currentLightning * 0.85;
+            const isGoldGlitch = logoEl.classList.contains('glitch-burst');
+            const splashRGB = isGoldGlitch ? '255, 224, 102' : STORM_CONFIG.rain.splashColor;
+
+            // 1. Rain streaks
+            rctx.lineCap = 'round';
+            for (let i = 0; i < drops.length; i++) {
+                const d = drops[i];
+                const prevY = d.y;
+
+                d.x += d.vx;
+                d.y += d.vy;
+
+                let hit = false;
+                if (d.depth > 0.65 && logoHitboxes.length > 0) {
+                    for (let j = 0; j < logoHitboxes.length; j++) {
+                        const b = logoHitboxes[j];
+                        if (d.x >= b.left && d.x <= b.right && prevY <= b.top + 14 && d.y >= b.top) {
+                            spawnNeonSplash(d.x, b.top + Math.random() * 6, b);
+                            hit = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (hit || d.y > rainH + 30 || d.x < -160 || d.x > rainW + 160) {
+                    drops[i] = createDrop(false);
+                    continue;
+                }
+
+                const alpha = Math.min(0.85, d.alpha * flashBoost);
+                rctx.strokeStyle = `rgba(${STORM_CONFIG.rain.color}, ${alpha.toFixed(3)})`;
+                rctx.lineWidth = d.width;
+                rctx.beginPath();
+                rctx.moveTo(d.x, d.y);
+                rctx.lineTo(d.x - d.vx * (d.len / Math.max(1, d.vy)), d.y - d.len);
+                rctx.stroke();
+            }
+
+            // 2. Glowing neon splashes on logo impact
+            for (let i = splashes.length - 1; i >= 0; i--) {
+                const s = splashes[i];
+                s.x += s.vx;
+                s.y += s.vy;
+                s.vy += 0.22;
+                s.life -= s.decay;
+
+                if (s.life <= 0) {
+                    splashes.splice(i, 1);
+                    continue;
+                }
+
+                rctx.fillStyle = `rgba(${splashRGB}, ${(s.life * 0.92).toFixed(3)})`;
+                rctx.beginPath();
+                rctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                rctx.fill();
+            }
+
+            // 3. Neon condensation drips falling from bottom of logo
+            for (let i = drips.length - 1; i >= 0; i--) {
+                const p = drips[i];
+                p.y += p.vy;
+                p.vy += 0.14;
+                p.life -= 0.018;
+
+                if (p.life <= 0 || p.y > rainH) {
+                    drips.splice(i, 1);
+                    continue;
+                }
+
+                rctx.fillStyle = `rgba(${splashRGB}, ${(p.life * 0.85).toFixed(3)})`;
+                rctx.beginPath();
+                rctx.ellipse(p.x, p.y, p.radius * 0.75, p.radius * 1.45, 0, 0, Math.PI * 2);
+                rctx.fill();
+            }
+        }
+
+        // =========================================================================
+        // 5. LIGHTNING & MAIN ANIMATION LOOP
+        // =========================================================================
+        function triggerLightning() {
+            currentLightning = 0.85 + Math.random() * 0.5;
+            lightningPos = [0.15 + Math.random() * 0.7, 0.12 + Math.random() * 0.35];
+
+            if (Math.random() < 0.6) {
+                secondaryFlash = 0.45 + Math.random() * 0.45;
+                setTimeout(() => {
+                    currentLightning = Math.max(currentLightning, secondaryFlash);
+                }, 90 + Math.random() * 110);
+            }
+        }
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+
+            if (Math.random() < STORM_CONFIG.storm.lightningProb && currentLightning < 0.15) {
+                triggerLightning();
+            }
+
+            currentLightning = Math.max(0, currentLightning * 0.91 - 0.008);
+            rootStyle.setProperty('--lightning', currentLightning.toFixed(3));
+
+            if (gl && program) {
+                gl.useProgram(program);
+                gl.uniform2f(uniforms.res, stormCanvas.width, stormCanvas.height);
+                gl.uniform1f(uniforms.time, now * 0.001);
+                gl.uniform1f(uniforms.lightning, currentLightning);
+                gl.uniform2f(uniforms.lightningPos, lightningPos[0], lightningPos[1]);
+                gl.uniform3fv(uniforms.baseColor, STORM_CONFIG.storm.baseColor);
+                gl.uniform3fv(uniforms.cloudColor, STORM_CONFIG.storm.cloudColor);
+                gl.uniform3fv(uniforms.rimColor, STORM_CONFIG.storm.rimColor);
+                gl.uniform3fv(uniforms.flashColor, STORM_CONFIG.storm.flashColor);
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+            }
+
+            updateAndDrawRain();
+        }
+
+        window.addEventListener('resize', () => {
+            resizeStorm();
+            resizeRain();
+        }, { passive: true });
+
+        window.addEventListener('load', () => {
+            sloganMainEl.textContent = MAIN_SLOGAN;
+            sloganSubEl.textContent = SUB_SLOGAN;
+            buildLogoGlyphs();
+            initStormWebGL();
+            resizeRain();
+            setTimeout(() => {
+                updateLogoHitboxes();
+                triggerGoldenGlitch();
+                triggerSloganDecode();
+            }, 150);
+            requestAnimationFrame(animate);
+        });
+    })();
+    </script>
+</body>
+</html>
